@@ -1,0 +1,10 @@
+Project: Syahmi Vendor Stall
+Student ID: 52224224168
+
+Google Sites:
+https://sites.google.com/view/syahmi-vendorstall-52224224168
+
+Docker Hub:
+https://hub.docker.com/r/mikazemimi/stall-web
+https://hub.docker.com/r/mikazemimi/stall-fridgesim
+https://hub.docker.com/r/mikazemimi/stall-deliverysim

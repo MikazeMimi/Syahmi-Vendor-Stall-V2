@@ -1,0 +1,97 @@
+name: stall-broken
+
+services:
+
+  broker:
+    image: eclipse-mosquitto:2
+    restart: unless-stopped
+
+    ports:
+      - "1883:1883"
+
+    environment:
+      MQTT_USER: ${MQTT_USER}
+      MQTT_PASS: ${MQTT_PASS}
+
+    volumes:
+      - ../mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ../mosquitto/passwd:/mosquitto/config/passwd:ro
+      - mosquitto-data:/mosquitto/data
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          mosquitto_sub -h localhost
+          -u "$$MQTT_USER"
+          -P "$$MQTT_PASS"
+          -t '$$SYS/broker/version'
+          -C 1 -W 3
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  web:
+    image: ${DOCKERHUB_USER}/stall-web:1.2.0
+    restart: unless-stopped
+
+    ports:
+      - "8080:8080"
+
+    environment:
+      STALL_NAME: ${STALL_NAME}
+      PORT: 8080
+      DB_PATH: /data/orders.db
+      MQTT_HOST: broker
+      MQTT_PORT: 1883
+      MQTT_USER: ${MQTT_USER}
+      MQTT_PASS: ${MQTT_PASS}
+      TOPIC_PREFIX: stall
+
+    volumes:
+      - orders-data:/data
+
+    depends_on:
+      broker:
+        condition: service_healthy
+
+  fridge-sim:
+    image: ${DOCKERHUB_USER}/stall-fridgesim:1.0.0
+    restart: unless-stopped
+
+    environment:
+      MQTT_HOST: broker
+      MQTT_PORT: 1883
+      MQTT_USER: ${MQTT_USER}
+      MQTT_PASS: ${MQTT_PASS}
+      TOPIC_PREFIX: stall
+      FRIDGE_ID: fridge-01
+
+    depends_on:
+      broker:
+        condition: service_healthy
+
+  delivery-sim:
+    image: ${DOCKERHUB_USER}/stall-deliverysim:1.0.0
+    restart: unless-stopped
+
+    environment:
+      MQTT_HOST: broker
+      MQTT_PORT: 1883
+      MQTT_USER: ${MQTT_USER}
+      MQTT_PASS: ${MQTT_PASS}
+      TOPIC_PREFIX: stall
+
+    depends_on:
+      broker:
+        condition: service_healthy
+
+networks:
+  default:
+    name: stall-net
+
+volumes:
+  orders-data:
+  mosquitto-data:
+
+  

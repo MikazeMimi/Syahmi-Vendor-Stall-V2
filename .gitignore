@@ -1,0 +1,35 @@
+# Environment variables and secrets
+.env
+**/.env
+.env.*
+!.env.example
+**/.env.example
+
+# MQTT credentials
+mosquitto/passwd
+**/mosquitto/passwd
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs
+*.log
+
+# IDE files
+.vscode/
+.idea/
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
